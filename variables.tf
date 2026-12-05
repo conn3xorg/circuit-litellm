@@ -36,19 +36,19 @@ variable "ssh_become" {
 
 variable "litellm_version" {
   type        = string
-  default     = "v1.110.2"
-  description = "Tag of the ghcr.io/berriai/litellm image, such as \"v1.110.2\". Change image_digest with it."
+  default     = "v1.112.2"
+  description = "Tag of the ghcr.io/berriai/litellm image, such as \"v1.112.2\". Change image_digest with it."
 
   validation {
     condition     = can(regex("^[A-Za-z0-9_][A-Za-z0-9_.-]*$", var.litellm_version))
-    error_message = "litellm_version must be an image tag, such as \"v1.110.2\"."
+    error_message = "litellm_version must be an image tag, such as \"v1.112.2\"."
   }
 }
 
 variable "image_digest" {
   type        = string
-  default     = "sha256:ef798594ca3db8d81bad2e1439f536f49b71fe095ee9f20416f5e149b4e22035"
-  description = "Digest of the image for litellm_version, such as \"sha256:ef79...\". Podman pulls by the digest, so a tag that moves upstream can't change what runs."
+  default     = "sha256:3c608333c550304e7fbfa2bcfc0cb9d6a901bba99d9b797d0ea1e3dcb268ed6f"
+  description = "Digest of the image for litellm_version, such as \"sha256:3c60...\". Podman pulls by the digest, so a tag that moves upstream can't change what runs."
 
   validation {
     condition     = can(regex("^sha256:[a-f0-9]{64}$", var.image_digest))
