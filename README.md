@@ -34,7 +34,7 @@ variable "anthropic_api_key" {
 }
 
 module "postgres" {
-  source = "github.com/conn3xorg/circuit-postgres?ref=v0.3.0"
+  source = "github.com/conn3xorg/circuit-postgres?ref=v0.6.0"
 
   hosts                = { gateway = "192.168.1.50" }
   ssh_private_key_file = "~/.ssh/id_ed25519"
@@ -276,7 +276,7 @@ On each host, in order:
 
 1. Creates `/etc/litellm`, mode `0700`, owned by root.
 2. If `/etc/litellm/keys.env` doesn't exist, writes it, mode `0600`: `LITELLM_MASTER_KEY` and `LITELLM_SALT_KEY`, each `sk-` and 32 random bytes from `/dev/urandom` in hex. Once the file exists the circuit never touches it again.
-3. Writes `/etc/litellm/config.yaml`, mode `0600`, from `models`, `guardrails`, `general_settings`, `litellm_settings` and the logging, budget and Langfuse inputs. It holds no secrets.
+3. Writes `/etc/litellm/config.yaml`, mode `0644` so the image's non-root user can read it, from `models`, `guardrails`, `general_settings`, `litellm_settings` and the logging, budget and Langfuse inputs. It holds no secrets.
 4. Through [circuit-podman](https://github.com/conn3xorg/circuit-podman) v0.1.0, installs Podman and runs `ghcr.io/berriai/litellm:VERSION@DIGEST` as `litellm.service`: a Quadlet unit on the host network that reads `keys.env`, mounts `config.yaml` read-only, and listens on `listen_address` and `port`. `db_connection_uri` and `api_keys` go to `/etc/containers/env/litellm.env`, mode `0600`, written from ephemeral values so they never reach the plan or state.
 5. Waits up to ten minutes for `/health/liveliness` to answer. On a first start LiteLLM pulls its image and migrates the database before it does.
 
@@ -326,8 +326,8 @@ The circuit sees the file and keeps it. Point `db_connection_uri` at the existin
 | `fetch_model_prices` | bool | `false` | Fetch LiteLLM's model prices from GitHub at each start, rather than use the list in the image. |
 | `general_settings` | any | `{}` | More of LiteLLM's [`general_settings`](https://docs.litellm.ai/docs/proxy/config_settings), merged over the circuit's at the top level. Not for secrets: it's in the plan and state. `master_key` and `database_url` aren't allowed. |
 | `litellm_settings` | any | `{}` | More of LiteLLM's `litellm_settings`, merged over the circuit's at the top level, such as `{ drop_params = false }`. The circuit sets `drop_params = true`, so a parameter a provider doesn't support is dropped instead of failing the request. |
-| `litellm_version` | string | `"v1.110.2"` | Tag of `ghcr.io/berriai/litellm`. Change `image_digest` with it. |
-| `image_digest` | string | `"sha256:ef798594..."` | Digest of the image for `litellm_version`. Podman pulls by the digest. Find it with `skopeo inspect docker://ghcr.io/berriai/litellm:TAG` or on the [package page](https://github.com/BerriAI/litellm/pkgs/container/litellm). |
+| `litellm_version` | string | `"v1.112.2"` | Tag of `ghcr.io/berriai/litellm`. Change `image_digest` with it. |
+| `image_digest` | string | `"sha256:3c608333..."` | Digest of the image for `litellm_version`. Podman pulls by the digest. Find it with `skopeo inspect docker://ghcr.io/berriai/litellm:TAG` or on the [package page](https://github.com/BerriAI/litellm/pkgs/container/litellm). |
 | `listen_address` | string | `"127.0.0.1"` | Address LiteLLM listens on. `"0.0.0.0"` listens on every address. |
 | `port` | number | `4000` | Port LiteLLM listens on. |
 

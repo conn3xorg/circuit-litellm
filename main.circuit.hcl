@@ -87,14 +87,16 @@ circuit "litellm" {
   }
 
   # Holds no secrets: provider keys are os.environ/NAME references that the
-  # proxy resolves from the env file.
+  # proxy resolves from the env file. World-readable because the image runs
+  # as uid 65532 from v1.112; the 0700 directory still keeps other host
+  # users out.
   step "config" {
     file {
       path    = "${local.etc}/config.yaml"
       content = local.config_yaml
       owner   = "root"
       group   = "root"
-      mode    = "0600"
+      mode    = "0644"
     }
   }
 }
