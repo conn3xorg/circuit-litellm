@@ -45,7 +45,7 @@ module "postgres" {
 }
 
 module "litellm" {
-  source = "github.com/conn3xorg/circuit-litellm?ref=v0.2.3"
+  source = "github.com/conn3xorg/circuit-litellm?ref=v0.2.4"
 
   depends_on = [module.postgres]
 
